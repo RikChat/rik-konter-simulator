@@ -13,7 +13,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:system-ui,-
 #scene{position:fixed;inset:0;touch-action:none}
 canvas{display:block}
 .hud{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;right:8px;display:flex;gap:6px;z-index:5;pointer-events:none}
-.chip{flex:1;background:rgba(255,255,255,.94);border:2px solid #bae6fd;border-radius:14px;padding:5px 4px;font-size:11px;line-height:1.25;text-align:center;white-space:nowrap;box-shadow:0 3px 10px rgba(2,132,199,.18)}
+.chip{flex:1;font-weight:800;background:rgba(255,255,255,.94);border:2px solid #bae6fd;border-radius:14px;padding:5px 4px;font-size:11px;line-height:1.25;text-align:center;white-space:nowrap;box-shadow:0 3px 10px rgba(2,132,199,.18)}
 .chip b{display:block;font-size:12.5px;color:#0c4a6e}
 .chip small{color:#0284c7;font-weight:700}
 #targetbar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);left:8px;right:8px;z-index:5;background:rgba(255,255,255,.94);border:2px solid #bae6fd;border-radius:14px;padding:6px 10px;font-size:12px;box-shadow:0 3px 10px rgba(2,132,199,.15)}
@@ -62,27 +62,38 @@ input[type=range]{width:100%;accent-color:#f97316;height:34px}
 .startcard p{color:#475569;font-size:14.5px;line-height:1.55}
 .howto{text-align:left;font-size:13.5px;color:#334155;background:#f0f9ff;border:2px solid #bae6fd;border-radius:16px;padding:12px 14px;margin:14px 0;line-height:1.65}
 .hidden{display:none!important}
+
+.topbtns button{width:52px;height:52px;padding:0;font-size:24px;border-radius:16px}
+#fps{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 116px);z-index:5;background:rgba(12,74,110,.85);color:#fff;border-radius:10px;padding:4px 9px;font-size:12px;font-weight:800;display:none}
+.setrow{display:flex;align-items:center;gap:10px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:14px;padding:9px 12px;margin-top:7px}
+.setrow .ic{font-size:24px;width:34px;text-align:center}
+.setrow input[type=range]{flex:1}
+.setrow select{flex:1;padding:10px;border-radius:10px;border:2px solid #7dd3fc;font-size:15px;font-weight:700;color:#0c4a6e;background:#fff}
+.setrow .val{min-width:52px;text-align:right;font-weight:800;color:#ea580c}
+.bigbtn{font-size:26px;padding:14px}
+.panel h2{font-size:21px}
 </style>
 </head>
 <body>
 <div id="scene"></div>
 
 <div class="hud" id="hud" style="display:none">
-  <div class="chip"><small>💰 Kas</small><b id="hKas">Rp 0</b></div>
-  <div class="chip"><small>📅 Hari</small><b id="hHari">1 / 7</b></div>
-  <div class="chip"><small>📦 Stok</small><b id="hStok">0</b></div>
-  <div class="chip"><small>📈 Untung</small><b id="hUntung">Rp 0</b></div>
-  <div class="chip"><small>⭐ Reputasi</small><b id="hRep">★★★</b></div>
+  <div class="chip">💰<b id="hKas">0</b></div>
+  <div class="chip">📅<b id="hHari">1/7</b></div>
+  <div class="chip">📦<b id="hStok">0</b></div>
+  <div class="chip">📈<b id="hUntung">0</b></div>
+  <div class="chip">⭐<b id="hRep">★★★</b></div>
 </div>
-<div id="targetbar" style="display:none">🎯 Target: untung <b>Rp 1.000.000</b> dalam 7 hari <span id="targetpct" style="float:right;font-weight:800;color:#16a34a">0%</span>
+<div id="targetbar" style="display:none">🎯 <b>Rp 1jt</b> <span id="targetpct" style="float:right;font-weight:800;color:#16a34a">0%</span>
   <div id="targettrack"><div id="targetfill"></div></div>
 </div>
 <div class="topbtns" id="topbtns" style="display:none">
-  <button id="btnStok">📦 Stok &amp; Harga</button>
-  <button id="btnUpgrade">🏪 Upgrade Toko</button>
-  <button id="btnReset">↺ Ulang</button>
+  <button id="btnStok" title="Stok">📦</button>
+  <button id="btnUpgrade" title="Upgrade">🏪</button>
+  <button id="btnSet" title="Pengaturan">⚙️</button>
+  <button id="btnReset" title="Ulang">↺</button>
 </div>
-<div id="hint"></div>
+<div id="hint"></div><div id="fps"></div>
 <div id="joyBase"><div id="joyKnob"></div></div>
 <button id="btnAction" disabled><span>💬</span><div id="btnActionTxt">Bicara</div></button>
 <div id="toast"></div>
@@ -92,18 +103,10 @@ input[type=range]{width:100%;accent-color:#f97316;height:34px}
   <div class="startcard">
     <div class="logo">RK</div>
     <h1>Rik Konter<br><span>Simulator</span></h1>
-    <p>Kamu pemilik toko HP bekas di Temanggung. Jalan-jalan keliling toko, beli murah, nego sadis, jual untung!</p>
-    <div class="howto">
-      🕹️ Gerakkan karakter pakai <b>joystick</b> di kiri bawah.<br>
-      💬 Dekati pelanggan, lalu tekan <b>tombol aksi</b> hijau di kanan bawah.<br>
-      📱 Penjual menawarkan HP — cek kondisi, lalu <b>nego</b> atau beli langsung.<br>
-      🏷️ Dekati <b>etalase</b> untuk mengatur harga jual stok.<br>
-      🛒 Pembeli menawar — terima, nego balik, atau tolak.<br>
-      🎯 Target: untung <b>Rp 1.000.000 dalam 7 hari</b>.
-    </div>
-    <button class="btn-main" id="btnMulai" style="width:100%;padding:15px;font-size:17px">▶ Mulai Jualan</button>
-    <p style="margin-top:12px"><a href="rik-konter-simulator.apk" download style="color:#ea580c;font-weight:700;text-decoration:none">⬇ Unduh APK Android</a></p>
-    <p class="muted" style="margin-top:8px">Game oleh Thoriq Ichsani — Temanggung, Jawa Tengah</p>
+    <div style="font-size:44px;letter-spacing:8px;margin:10px 0">🕹️📱💰</div>
+    <button class="btn-main" id="btnMulai" style="width:100%;padding:16px;font-size:30px">▶</button>
+    <p style="margin-top:12px"><a href="rik-konter-simulator.apk" download style="color:#ea580c;font-weight:700;text-decoration:none">⬇ APK</a></p>
+    <p class="muted" style="margin-top:8px">Thoriq Ichsani • Temanggung</p><button class="btn-soft" id="btnSetStart" style="width:100%;font-size:24px">⚙️</button>
   </div>
 </div>
 
@@ -152,17 +155,29 @@ function pick(a){return a[Math.floor(Math.random()*a.length)];}
 function round5k(n){return Math.max(50000,Math.round(n/5000)*5000);}
 function maxStok(){return 6+(S.up.etalase?6:0);}
 
+
+/* ============ PENGATURAN (tersimpan) ============ */
+var SET={quality:'tinggi',shadow:1,sound:0.8,music:0.35,joySens:1,joySize:128,camSens:1,fov:55,fps:0,bright:1};
+try{var _sd=localStorage.getItem('rik-konter-set');if(_sd)Object.assign(SET,JSON.parse(_sd));}catch(e){}
+function saveSet(){try{localStorage.setItem('rik-konter-set',JSON.stringify(SET));}catch(e){}}
+function qCfg(){return {rendah:{pr:1,shadow:0,seg:8},sedang:{pr:1.5,shadow:1024,seg:12},tinggi:{pr:2.5,shadow:2048,seg:18},ultra:{pr:3,shadow:4096,seg:24}}[SET.quality]||{pr:2.5,shadow:2048,seg:18};}
 /* ============ AUDIO ============ */
 var AC=null;
-function beep(f,d){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.15));o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.15));}catch(e){}}
+function beep(f,d){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.12*SET.sound,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.15));o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.15));}catch(e){}}
 function sndCoin(){beep(880,.12);setTimeout(function(){beep(1320,.18);},90);}
 function sndBad(){beep(220,.25);}
+var musicTimer=null,musicStep=0;
+function startMusic(){if(musicTimer)return;var notes=[262,330,392,523,392,330,294,370];
+ musicTimer=setInterval(function(){if(SET.music>0&&playing&&!document.hidden){var f=notes[musicStep++%notes.length];
+  try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();
+  o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.05*SET.music,AC.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.55);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.55);}catch(e){}}},560);}
 </script>
 <script>
 /* ============ 3D SCENE: SIANG CERAH ============ */
 var scene,camera,renderer,customer=null,custTarget=null,etalasePhones=[],neonSign=null,extraShelf=null,bannerMesh=null;
 var player=null,playerParts=null,clouds=[],custBubble=null,facade=null;
-var joyVec={x:0,y:0},keys={},camDist=12.5,playing=false;
+var joyVec={x:0,y:0},keys={},camDist=12.5,playing=false,camYaw=0,camPitch=0.62;
 var COUNTER={x:0,z:-1.4,hw:3.5,hd:1.05};
 function mat(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?0.85:r,metalness:0.03});}
 function box(w,h,d,c,x,y,z,parent){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m;}
@@ -171,7 +186,7 @@ function textTexture(txt,sub,bg,fg){
   g.fillStyle=bg;g.fillRect(0,0,1024,256);
   g.fillStyle=fg;g.font='900 104px Arial';g.textAlign='center';g.fillText(txt,512,sub?118:158);
   if(sub){g.font='700 52px Arial';g.fillStyle='#fff7ed';g.fillText(sub,512,205);}
-  return new THREE.CanvasTexture(cv);
+  var tx=new THREE.CanvasTexture(cv);tx.anisotropy=renderer?renderer.capabilities.getMaxAnisotropy():8;return tx;
 }
 function makePerson(shirt,pants,skin,capColor){
   var g=new THREE.Group(),parts={};
@@ -217,14 +232,16 @@ function init3D(){
   var el=document.getElementById('scene');
   scene=new THREE.Scene();scene.background=new THREE.Color(0x7dd3fc);
   scene.fog=new THREE.Fog(0xa5dcf7,26,55);
-  camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,0.1,120);
-  renderer=new THREE.WebGLRenderer({antialias:true});
-  renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  camera=new THREE.PerspectiveCamera(SET.fov,innerWidth/innerHeight,0.1,140);
+  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',stencil:false});
+  applyQuality();
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  if(THREE.SRGBColorSpace!==undefined)renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=SET.bright;
   el.appendChild(renderer.domElement);
   scene.add(new THREE.HemisphereLight(0xcfefff,0x86c06c,0.95));
   var sun=new THREE.DirectionalLight(0xfff6dd,1.25);sun.position.set(9,14,7);sun.castShadow=true;
-  sun.shadow.mapSize.set(2048,2048);
+  sun.shadow.mapSize.set(qCfg().shadow||1024,qCfg().shadow||1024);window._sun=sun;
   sun.shadow.camera.left=-16;sun.shadow.camera.right=16;sun.shadow.camera.top=16;sun.shadow.camera.bottom=-16;
   scene.add(sun);
   var sunBall=new THREE.Mesh(new THREE.SphereGeometry(1.6,20,20),new THREE.MeshBasicMaterial({color:0xffdf5e}));
@@ -419,7 +436,7 @@ function walkAnim(parts,t,amp){
   parts.arms[0].rotation.x=s;parts.arms[1].rotation.x=-s;
   parts.legs[0].rotation.x=-s;parts.legs[1].rotation.x=s;
 }
-var clockT=0,walkT=0,lastT=performance.now();
+var clockT=0,walkT=0,lastT=performance.now(),_desired=null,fpsN=0,fpsT=0,actT=0;
 var camPos=null;
 function animate(){
   requestAnimationFrame(animate);
@@ -432,7 +449,8 @@ function animate(){
   var len=Math.hypot(mx,mz),moving=false;
   if(player&&playing&&len>0.12&&panel.classList.contains('hidden')){
     mx/=Math.max(1,len);mz/=Math.max(1,len);
-    var speed=4.6*Math.min(1,len);
+    var cs=Math.cos(camYaw),sn=Math.sin(camYaw),rx=mx*cs-mz*sn,rz=mx*sn+mz*cs;mx=rx;mz=rz;
+    var speed=4.6*SET.joySens*Math.min(1,len);
     player.position.x+=mx*speed*dt;player.position.z+=mz*speed*dt;
     player.position.x=Math.max(-9.5,Math.min(9.5,player.position.x));
     player.position.z=Math.max(-3.7,Math.min(9.6,player.position.z));
@@ -474,13 +492,17 @@ function animate(){
   if(facade&&player)facade.visible=player.position.z>4.6;
   /* kamera mengikuti karakter */
   var focus=player?player.position:{x:0,y:0,z:1};
-  var desired=new THREE.Vector3(focus.x*0.72,camDist*0.64,focus.z+camDist*0.92);
-  if(!camPos)camPos=desired.clone();
-  camPos.lerp(desired,Math.min(1,dt*4.5));
+  _desired.set(focus.x+Math.sin(camYaw)*Math.cos(camPitch)*camDist,
+    1.2+Math.sin(camPitch)*camDist,
+    focus.z+Math.cos(camYaw)*Math.cos(camPitch)*camDist);
+  if(!camPos)camPos=_desired.clone();
+  camPos.lerp(_desired,1-Math.exp(-dt*7));
   camera.position.copy(camPos);
-  camera.lookAt(focus.x*0.85,1.15,focus.z-2.1);
+  camera.lookAt(focus.x,1.25,focus.z);
+  if(!_desired)_desired=new THREE.Vector3();
   renderer.render(scene,camera);
-  updateAction();
+  actT+=dt;if(actT>0.09){actT=0;updateAction();}
+  if(SET.fps){fpsN++;fpsT+=dt;if(fpsT>=0.5){document.getElementById('fps').textContent=Math.round(fpsN/fpsT)+' FPS';fpsN=0;fpsT=0;}}
 }
 function bindControls(){
   var base=document.getElementById('joyBase'),knob=document.getElementById('joyKnob'),joyId=null;
@@ -497,7 +519,14 @@ function bindControls(){
   base.addEventListener('pointerup',joyEnd);base.addEventListener('pointercancel',joyEnd);
   addEventListener('keydown',function(e){keys[e.key.toLowerCase()]=true;});
   addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
-  var el=document.getElementById('scene'),pinch=0;
+  var el=document.getElementById('scene'),pinch=0,dragId=null,dragX=0,dragY=0;
+  el.addEventListener('pointerdown',function(e){dragId=e.pointerId;dragX=e.clientX;dragY=e.clientY;});
+  el.addEventListener('pointermove',function(e){if(e.pointerId!==dragId||pinch)return;
+    camYaw-=(e.clientX-dragX)*0.005*SET.camSens;
+    camPitch=Math.max(0.18,Math.min(1.25,camPitch+(e.clientY-dragY)*0.004*SET.camSens));
+    dragX=e.clientX;dragY=e.clientY;});
+  function dragEnd(e){if(e.pointerId===dragId)dragId=null;}
+  el.addEventListener('pointerup',dragEnd);el.addEventListener('pointercancel',dragEnd);
   el.addEventListener('touchmove',function(e){
     if(e.touches.length===2){var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
       if(pinch)camDist=Math.max(8,Math.min(17,camDist-(d-pinch)*0.03));pinch=d;}
@@ -507,16 +536,59 @@ function bindControls(){
 }
 </script>
 <script>
+
+function applyQuality(){
+  if(!renderer)return;var q=qCfg();
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,q.pr));
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.shadowMap.enabled=!!(SET.shadow&&q.shadow);
+  if(window._sun){window._sun.castShadow=renderer.shadowMap.enabled;
+    if(q.shadow&&window._sun.shadow.mapSize.x!==q.shadow){window._sun.shadow.mapSize.set(q.shadow,q.shadow);
+      if(window._sun.shadow.map){window._sun.shadow.map.dispose();window._sun.shadow.map=null;}}}
+  if(camera){camera.fov=SET.fov;camera.updateProjectionMatrix();}
+  renderer.toneMappingExposure=SET.bright;
+  scene.traverse(function(o){if(o.material)o.material.needsUpdate=true;});
+  var jb=document.getElementById('joyBase');jb.style.width=jb.style.height=SET.joySize+'px';
+  document.getElementById('fps').style.display=SET.fps?'block':'none';
+}
+function openSettings(){
+  function row(ic,inner){return '<div class="setrow"><div class="ic">'+ic+'</div>'+inner+'</div>';}
+  function rng(id,v,min,max,step){return '<input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'">';}
+  showPanel('<h2>⚙️</h2>'+
+   row('✨','<select id="sQ"><option value="rendah">Rendah</option><option value="sedang">Sedang</option><option value="tinggi">Tinggi</option><option value="ultra">Ultra</option></select>')+
+   row('🌑','<select id="sSh"><option value="1">Bayangan ✓</option><option value="0">Bayangan ✕</option></select>')+
+   row('☀️',rng('sBr',SET.bright,0.7,1.4,0.05)+'<div class="val" id="vBr"></div>')+
+   row('🔊',rng('sSo',SET.sound,0,1,0.05)+'<div class="val" id="vSo"></div>')+
+   row('🎵',rng('sMu',SET.music,0,1,0.05)+'<div class="val" id="vMu"></div>')+
+   row('🕹️',rng('sJs',SET.joySens,0.5,2,0.1)+'<div class="val" id="vJs"></div>')+
+   row('⭕',rng('sJz',SET.joySize,96,170,2)+'<div class="val" id="vJz"></div>')+
+   row('🎥',rng('sCs',SET.camSens,0.4,2.4,0.1)+'<div class="val" id="vCs"></div>')+
+   row('👁️',rng('sFov',SET.fov,45,75,1)+'<div class="val" id="vFov"></div>')+
+   row('📊','<select id="sFps"><option value="0">FPS ✕</option><option value="1">FPS ✓</option></select>')+
+   '<div class="btnrow"><button class="btn-main bigbtn" id="bSetClose">✔</button></div>');
+  var $=function(id){return document.getElementById(id);};
+  $('sQ').value=SET.quality;$('sSh').value=String(SET.shadow);$('sFps').value=String(SET.fps);
+  function vals(){$('vBr').textContent=Math.round(SET.bright*100)+'%';$('vSo').textContent=Math.round(SET.sound*100)+'%';
+   $('vMu').textContent=Math.round(SET.music*100)+'%';$('vJs').textContent=SET.joySens.toFixed(1)+'x';
+   $('vJz').textContent=SET.joySize;$('vCs').textContent=SET.camSens.toFixed(1)+'x';$('vFov').textContent=SET.fov+'°';}
+  vals();
+  $('sQ').onchange=function(){SET.quality=this.value;saveSet();applyQuality();};
+  $('sSh').onchange=function(){SET.shadow=+this.value;saveSet();applyQuality();};
+  $('sFps').onchange=function(){SET.fps=+this.value;saveSet();applyQuality();};
+  [['sBr','bright'],['sSo','sound'],['sMu','music'],['sJs','joySens'],['sJz','joySize'],['sCs','camSens'],['sFov','fov']].forEach(function(pr){
+    $(pr[0]).oninput=function(){SET[pr[1]]=+this.value;saveSet();vals();applyQuality();};});
+  $('bSetClose').onclick=function(){hidePanel();};
+}
 /* ============ GAME FLOW ============ */
 var panel=document.getElementById('panel');
 var busy=false,current=null,pendingKind=null,actionMode=null;
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2600);}
 function stars(){var s='';for(var i=1;i<=5;i++)s+=i<=Math.round(S.rep)?'★':'☆';return s;}
 function hud(){
-  document.getElementById('hKas').textContent=rp(S.kas);
-  document.getElementById('hHari').textContent=Math.min(S.hari,MAXDAY)+' / '+MAXDAY+(S.done?' ∞':'');
-  document.getElementById('hStok').textContent=S.stok.length+' / '+maxStok();
-  document.getElementById('hUntung').textContent=rp(S.untung);
+  document.getElementById('hKas').textContent=S.kas>=1000000?(S.kas/1000000).toFixed(2).replace('.',',')+'jt':Math.round(S.kas/1000)+'rb';
+  document.getElementById('hHari').textContent=Math.min(S.hari,MAXDAY)+'/'+MAXDAY+(S.done?'∞':'');
+  document.getElementById('hStok').textContent=S.stok.length+'/'+maxStok();
+  document.getElementById('hUntung').textContent=S.untung>=1000000?(S.untung/1000000).toFixed(2).replace('.',',')+'jt':Math.round(S.untung/1000)+'rb';
   document.getElementById('hRep').textContent=stars();
   var pct=Math.max(0,Math.min(100,Math.round(S.untung/TARGET*100)));
   document.getElementById('targetfill').style.width=pct+'%';
@@ -547,7 +619,7 @@ function updateAction(){
   btn.classList.toggle('ready',!!mode);
   btn.querySelector('span').textContent=icon;
   document.getElementById('btnActionTxt').textContent=label;
-  if(pendingKind&&customer&&mode!=='talk')setHint('🕹️ Jalan pakai joystick, dekati pelanggan bertanda ! lalu tekan tombol hijau');
+  if(pendingKind&&customer&&mode!=='talk')setHint('🕹️ → ❗ → 🟢');
   else if(mode==='talk')setHint('');
   else setHint('');
 }
@@ -562,12 +634,12 @@ function nextCustomer(){
   if(busy)return;busy=true;hidePanel();pendingKind=null;
   if(S.slot>=PERDAY){busy=false;endDay();return;}
   var wantBuyer=S.stok.length>0&&(S.stok.length>=maxStok()||Math.random()<0.52);
-  setHint('🔔 Pelanggan datang...');
+  setHint('🔔');
   setTimeout(function(){
     customerIn(function(){
       busy=false;pendingKind=wantBuyer?'buyer':'seller';
       beep(990,.15);setTimeout(function(){beep(990,.15);},180);
-      toast(wantBuyer?'🛒 Pembeli datang! Dekati dia':'📱 Penjual datang! Dekati dia');
+      toast(wantBuyer?'🛒❗':'📱❗');
     });
   },S.up.banner?450:900);
 }
@@ -589,16 +661,16 @@ function renderSeller(line){
   var c=current;
   var deal=c.ask<=c.market*0.9?'<span class="tag good">Harga miring!</span>':(c.ask>c.market*1.05?'<span class="tag warn">Di atas pasaran</span>':'<span class="tag">Harga wajar</span>');
   showPanel(
-   '<h2>📱 Penjual datang — '+jam()+'</h2>'+
+   '<h2>📱 '+jam()+'</h2>'+
    '<p><b>'+c.name+'</b> dari '+c.area+'<br>'+line+'</p>'+
    '<p><b style="font-size:17px">'+c.phone+'</b><br><span class="tag '+c.cond.cls+'">'+c.cond.label+'</span>'+deal+'</p>'+
-   '<p class="muted">Estimasi harga pasaran: <b>'+rp(c.market)+'</b> • Kas kamu: '+rp(S.kas)+' • Stok: '+S.stok.length+'/'+maxStok()+'</p>'+
+   '<p class="muted">📊 <b>'+rp(c.market)+'</b> • 💰 '+rp(S.kas)+' • 📦 '+S.stok.length+'/'+maxStok()+'</p>'+
    '<div class="offerbox"><small style="color:#9a3412;font-weight:700">Penjual minta</small><div class="price">'+rp(c.ask)+'</div>'+
-   '<small style="color:#9a3412">Tawaran kamu: <b id="myOffer"></b></small>'+
+   '<small style="color:#9a3412">🤝 <b id="myOffer"></b></small>'+
    '<input type="range" id="negoRange" min="'+Math.round(c.ask*0.45)+'" max="'+c.ask+'" step="5000" value="'+Math.round(c.ask*0.75/5000)*5000+'"></div>'+
-   '<div class="btnrow"><button class="btn-main" id="bNego">🤝 Nego</button>'+
-   '<button class="btn-green" id="bBuy">💸 Beli '+rp(c.ask)+'</button>'+
-   '<button class="btn-red" id="bSkip">Tolak</button></div>');
+   '<div class="btnrow"><button class="btn-main bigbtn" id="bNego">🤝</button>'+
+   '<button class="btn-green bigbtn" id="bBuy">💸</button>'+
+   '<button class="btn-red bigbtn" id="bSkip">✕</button></div>');
   var range=document.getElementById('negoRange'),lab=document.getElementById('myOffer');
   function upd(){lab.textContent=rp(+range.value);}range.addEventListener('input',upd);upd();
   document.getElementById('bBuy').onclick=function(){buyPhone(c.ask);};
@@ -623,7 +695,7 @@ function buyPhone(price,line){
   showPanel('<h2>✅ Deal!</h2><p>'+(line||'“Siap mas, terima kasih!”')+'</p>'+
    '<p><b>'+c.phone+'</b> masuk etalase.<br>Modal: <b>'+rp(price)+'</b> • Harga jual awal: <b>'+rp(sell)+'</b><br>'+
    '<span class="muted">Dekati etalase lalu tekan tombol 🏷️ untuk mengubah harga jual.</span></p>'+
-   '<div class="btnrow"><button class="btn-main" id="bNext">Pelanggan berikutnya ▶</button></div>');
+   '<div class="btnrow"><button class="btn-main bigbtn" id="bNext">▶</button></div>');
   document.getElementById('bNext').onclick=advance;
 }
 
@@ -640,15 +712,15 @@ function buyerArrives(){
 function renderBuyer(line){
   var c=current,ph=c.phone,profit=c.offer-ph.modal;
   showPanel(
-   '<h2>🛒 Pembeli datang — '+jam()+'</h2>'+
+   '<h2>🛒 '+jam()+'</h2>'+
    '<p><b>'+c.name+'</b> dari '+c.area+'<br>'+line+'</p>'+
    '<p><b style="font-size:17px">'+ph.name+'</b><br><span class="tag">'+ph.cond+'</span></p>'+
-   '<p class="muted">Harga etalase: <b>'+rp(ph.price)+'</b> • Modal kamu: '+rp(ph.modal)+' • Pasaran: '+rp(ph.market)+'</p>'+
+   '<p class="muted">🏷️ <b>'+rp(ph.price)+'</b> • 💸 '+rp(ph.modal)+' • 📊 '+rp(ph.market)+'</p>'+
    '<div class="offerbox"><small style="color:#9a3412;font-weight:700">Pembeli menawar</small><div class="price">'+rp(c.offer)+'</div>'+
    '<small style="color:'+(profit>=0?'#15803d':'#b91c1c')+';font-weight:700">'+(profit>=0?'Untung ':'Rugi ')+rp(Math.abs(profit))+' kalau diterima</small></div>'+
-   '<div class="btnrow"><button class="btn-green" id="bAccept">✅ Terima</button>'+
-   '<button class="btn-main" id="bCounter">🤝 Nego balik</button>'+
-   '<button class="btn-red" id="bSkip">Tolak</button></div>');
+   '<div class="btnrow"><button class="btn-green bigbtn" id="bAccept">✅</button>'+
+   '<button class="btn-main bigbtn" id="bCounter">🤝</button>'+
+   '<button class="btn-red bigbtn" id="bSkip">✕</button></div>');
   document.getElementById('bAccept').onclick=function(){sellPhone(c.offer);};
   document.getElementById('bSkip').onclick=function(){toast('Pembeli pergi.');advance();};
   document.getElementById('bCounter').onclick=function(){
@@ -674,7 +746,7 @@ function sellPhone(price,line){
    '<p><b>'+ph.name+'</b> laku <b>'+rp(price)+'</b>.<br>Modal '+rp(ph.modal)+' → '+
    (profit>=0?'<b style="color:#15803d">untung '+rp(profit)+'</b>':'<b style="color:#b91c1c">rugi '+rp(-profit)+'</b>')+
    '<br><span class="muted">Kas sekarang '+rp(S.kas)+' • Untung total '+rp(S.untung)+'</span></p>'+
-   '<div class="btnrow"><button class="btn-main" id="bNext">Pelanggan berikutnya ▶</button></div>');
+   '<div class="btnrow"><button class="btn-main bigbtn" id="bNext">▶</button></div>');
   document.getElementById('bNext').onclick=advance;
 }
 
@@ -695,11 +767,11 @@ function endDay(){
     if(win){sndCoin();setTimeout(sndCoin,250);}
     return;
   }
-  showPanel('<h2>🌙 Toko tutup — Hari '+dayDone+' selesai</h2>'+
+  showPanel('<h2>🌙 '+dayDone+'</h2>'+
    '<p>Untung total sejauh ini: <b>'+rp(S.untung)+'</b> dari target '+rp(TARGET)+'.<br>'+
    'Kas: <b>'+rp(S.kas)+'</b> • Stok etalase: '+S.stok.length+' HP • Terjual: '+S.sold+' HP</p>'+
    '<p class="muted">Tips: beli di bawah pasaran, jangan nego terlalu sadis, harga jual jangan kemahalan biar cepat laku.</p>'+
-   '<div class="btnrow"><button class="btn-main" id="bDay">☀️ Buka Hari '+(dayDone+1)+'</button></div>');
+   '<div class="btnrow"><button class="btn-main bigbtn" id="bDay">☀️ '+(dayDone+1)+' ▶</button></div>');
   document.getElementById('bDay').onclick=function(){S.hari++;S.slot=0;hud();nextCustomer();};
 }
 function resetGame(){
@@ -711,14 +783,14 @@ function resetGame(){
 
 /* ---- STOK & UPGRADE ---- */
 function openStock(){
-  if(!S.stok.length){showPanel('<h2>📦 Stok etalase</h2><p>Etalase kosong. Beli HP dari penjual yang datang ya.</p><div class="btnrow"><button class="btn-soft" id="bClose">Tutup</button></div>');
+  if(!S.stok.length){showPanel('<h2>📦</h2><p style="font-size:30px">🕸️</p><div class="btnrow"><button class="btn-soft" id="bClose">Tutup</button></div>');
     document.getElementById('bClose').onclick=function(){hidePanel();};return;}
-  var html='<h2>📦 Stok &amp; Harga Jual ('+S.stok.length+'/'+maxStok()+')</h2><p class="muted">Atur harga jual tiap HP. Terlalu mahal = pembeli kabur, terlalu murah = untung tipis.</p>';
+  var html='<h2>📦🏷️ '+S.stok.length+'/'+maxStok()+'</h2>';
   S.stok.forEach(function(ph,i){
     html+='<div class="stockitem"><div><b>'+ph.name+'</b><br><span class="muted">'+ph.cond+'<br>Modal '+rp(ph.modal)+' • Pasaran '+rp(ph.market)+'</span></div>'+
       '<input type="number" step="5000" min="50000" value="'+ph.price+'" data-i="'+i+'"></div>';
   });
-  html+='<div class="btnrow"><button class="btn-main" id="bSavePrice">Simpan harga</button><button class="btn-soft" id="bClose">Tutup</button></div>';
+  html+='<div class="btnrow"><button class="btn-main bigbtn" id="bSavePrice">✔</button><button class="btn-soft bigbtn" id="bClose">✕</button></div>';
   showPanel(html);
   document.getElementById('bClose').onclick=function(){hidePanel();};
   document.getElementById('bSavePrice').onclick=function(){
@@ -729,13 +801,13 @@ function openStock(){
   };
 }
 function openUpgrade(){
-  var html='<h2>🏪 Upgrade Toko</h2><p class="muted">Kas kamu: <b>'+rp(S.kas)+'</b></p>';
+  var html='<h2>🏪⬆️</h2><p class="muted">💰 <b>'+rp(S.kas)+'</b></p>';
   UPGRADES.forEach(function(u){
     var owned=S.up[u.id];
     html+='<div class="stockitem"><div><b>'+u.icon+' '+u.name+'</b><br><span class="muted">'+u.desc+'</span></div>'+
       (owned?'<span class="tag good">Terpasang ✓</span>':'<button class="btn-main" style="flex:none;min-width:0;padding:10px 12px" data-up="'+u.id+'">'+rp(u.cost)+'</button>')+'</div>';
   });
-  html+='<div class="btnrow"><button class="btn-soft" id="bClose">Tutup</button></div>';
+  html+='<div class="btnrow"><button class="btn-soft bigbtn" id="bClose">✕</button></div>';
   showPanel(html);
   document.getElementById('bClose').onclick=function(){hidePanel();};
   panel.querySelectorAll('button[data-up]').forEach(function(btn){
@@ -751,6 +823,8 @@ function openUpgrade(){
 
 /* ---- START ---- */
 document.getElementById('btnStok').onclick=openStock;
+document.getElementById('btnSet').onclick=openSettings;
+document.getElementById('btnSetStart').onclick=function(){document.getElementById('start').style.display='none';openSettings();var _c=document.getElementById('bSetClose');if(_c)_c.onclick=function(){hidePanel();document.getElementById('start').style.display='flex';};};
 document.getElementById('btnUpgrade').onclick=openUpgrade;
 document.getElementById('btnReset').onclick=function(){
   showPanel('<h2>↺ Ulang game?</h2><p>Kas, stok, dan upgrade akan kembali ke awal.</p>'+
@@ -765,7 +839,7 @@ document.getElementById('btnMulai').onclick=function(){
   document.getElementById('topbtns').style.display='flex';
   document.getElementById('joyBase').style.display='block';
   document.getElementById('btnAction').style.display='flex';
-  playing=true;
+  playing=true;startMusic();
   beep(740,.15);
   if(!S){S=newState();}
   hud();nextCustomer();
